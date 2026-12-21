@@ -2,11 +2,14 @@ import { Refine, GitHubBanner, Authenticated
 ,AuthBindings} from '@refinedev/core';
 import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
 
-    import { WelcomePage,AuthPage,ErrorComponent
-,notificationProvider
-,RefineSnackbarProvider
-,Layout
-,ErrorComponent} from '@refinedev/mui';
+import {
+    WelcomePage,
+    AuthPage,
+    ErrorComponent,
+    notificationProvider,
+    RefineSnackbarProvider,
+    Layout,
+  } from "@refinedev/mui";
 
 import dataProvider from "@refinedev/simple-rest";
 import { CssBaseline, GlobalStyles } from "@mui/material";
@@ -120,13 +123,13 @@ localStorage.setItem("token", `${ credential }`);
         <GitHubBanner />
         <RefineKbarProvider>
             <ColorModeContextProvider>
-<CssBaseline />
-<GlobalStyles styles={{ html: { WebkitFontSmoothing: "auto" } }} />
-<RefineSnackbarProvider>
-            <Refine dataProvider={dataProvider("https://api.fake-rest.refine.dev")}
-notificationProvider={notificationProvider}
-routerProvider={routerBindings}
-authProvider={authProvider} 
+            <CssBaseline />
+            <GlobalStyles styles={{ html: { WebkitFontSmoothing: "auto" } }} />
+            <RefineSnackbarProvider>
+                        <Refine dataProvider={dataProvider("https://api.fake-rest.refine.dev")}
+            notificationProvider={notificationProvider}
+            routerProvider={routerBindings}
+            authProvider={authProvider} 
                     resources={[
                         {
                             name: "blog_posts",
