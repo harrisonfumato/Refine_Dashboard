@@ -1,223 +1,86 @@
-import { Refine, GitHubBanner, Authenticated
-,AuthBindings} from '@refinedev/core';
+import { Refine, Authenticated } from "@refinedev/core";
 import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
-
-import {
-    WelcomePage,
-    AuthPage,
-    ErrorComponent,
-    notificationProvider,
-    RefineSnackbarProvider,
-    Layout,
-  } from "@refinedev/mui";
-
+import { notificationProvider, RefineSnackbarProvider, Layout, ErrorComponent } from "@refinedev/mui";
 import dataProvider from "@refinedev/simple-rest";
 import { CssBaseline, GlobalStyles } from "@mui/material";
 import { BrowserRouter, Route, Routes, Outlet } from "react-router-dom";
 import routerBindings, { NavigateToResource, CatchAllNavigate, UnsavedChangesNotifier } from "@refinedev/react-router-v6";
-import axios, { AxiosRequestConfig } from "axios";
-import { BlogPostList, BlogPostCreate, BlogPostEdit, BlogPostShow } from "pages/blog-posts";
-import { CategoryList, CategoryCreate, CategoryEdit, CategoryShow } from "pages/categories";
+import axios from "axios";
+import SettingsIcon from "@mui/icons-material/Settings";
+import RateReviewIcon from "@mui/icons-material/RateReview";
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
+import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import HistoryIcon from "@mui/icons-material/History";
+
 import { ColorModeContextProvider } from "./contexts/color-mode";
 import { Header } from "./components/header";
 import { Login } from "pages/login";
-import { CredentialResponse } from "interfaces/google";
-import { parseJwt } from "utils/parse-jwt";
+import { authProvider } from "./authProvider";
+import { accessControlProvider } from "./accessControl";
+import { SettingsList } from "pages/settings/list";
+import { ReviewsList } from "pages/reviews/list";
+import { PurchasesList } from "pages/purchases/list";
+import { PhotographersList } from "pages/photographers/list";
+import { AuditList } from "pages/audit/list";
+
+const API = import.meta.env?.VITE_API_BASE_URL ?? process.env.REACT_APP_API_URL;
 
 const axiosInstance = axios.create();
-axiosInstance.interceptors.request.use((request: AxiosRequestConfig) => {
-const token = localStorage.getItem("token");
-if (request.headers) {
-    request.headers["Authorization"] = `Bearer ${token}`;
-} else {
-    request.headers = {
-        Authorization: `Bearer ${token}`,
-    };
-}
-
-return request;
+axiosInstance.interceptors.request.use((request) => {
+  const token = localStorage.getItem("token");
+  if (token) request.headers.Authorization = `Bearer ${token}`;   // never send "Bearer null"
+  return request;
 });
 
-
-
 function App() {
-    
-
-    
-            const authProvider: AuthBindings = {
-                login: async ({ credential }: CredentialResponse) => {
-                    const profileObj = credential ? parseJwt(credential) : null;
-
-                    if (profileObj) {
-                        localStorage.setItem(
-                            "user",
-                            JSON.stringify({
-                                ...profileObj,
-                                avatar: profileObj.picture,
-                            }),
-                        );
-                        
-localStorage.setItem("token", `${ credential }`);
-
-                        return {
-                            success: true,
-                            redirectTo: "/",
-                        };
-                    }
-
-                    return {
-                        success: false,
-                    };
-                },
-                logout: async () => {
-                    const token = localStorage.getItem("token");
-
-                    if (token && typeof window !== "undefined") {
-                        localStorage.removeItem("token");
-                        localStorage.removeItem("user");
-                        axios.defaults.headers.common = {};
-                        window.google?.accounts.id.revoke(token, () => {
-                            return {};
-                        });
-                    }
-
-                    return {
-                        success: true,
-                        redirectTo: "/login",
-                    };
-                },
-                onError: async (error) => {
-                    console.error(error);
-                    return { error };
-                },
-                check: async () => {
-                    const token = localStorage.getItem("token");
-
-                    if (token) {
-                        return {
-                            authenticated: true,
-                        };
-                    }
-
-                    return {
-                        authenticated: false,
-                        error: new Error("Not authenticated"),
-                        logout: true,
-                        redirectTo: "/login",
-                    };
-                },
-                getPermissions: async () => null,
-                getIdentity: async () => {
-                    const user = localStorage.getItem("user");
-                    if (user) {
-                        return JSON.parse(user);
-                    }
-
-                    return null;
-                },
-            };
-            
-    
-    return (
-        <BrowserRouter>
-        <GitHubBanner />
-        <RefineKbarProvider>
-            <ColorModeContextProvider>
-            <CssBaseline />
-            <GlobalStyles styles={{ html: { WebkitFontSmoothing: "auto" } }} />
-            <RefineSnackbarProvider>
-                        <Refine dataProvider={dataProvider("https://api.fake-rest.refine.dev")}
-            notificationProvider={notificationProvider}
-            routerProvider={routerBindings}
-            authProvider={authProvider} 
-                    resources={[
-                        {
-                            name: "blog_posts",
-                            list: "/blog-posts",
-                            create: "/blog-posts/create",
-                            edit: "/blog-posts/edit/:id",
-                            show: "/blog-posts/show/:id",
-                            meta: {
-                                canDelete: true,
-                            },
-                        },
-                        {
-                            name: "categories",
-                            list: "/categories",
-                            create: "/categories/create",
-                            edit: "/categories/edit/:id",
-                            show: "/categories/show/:id",
-                            meta: {
-                                canDelete: true,
-                            },
-                        },
-                    ]}
-                options={{
-                    syncWithLocation: true,
-                    warnWhenUnsavedChanges: true,
-                }}
+  return (
+    <BrowserRouter>
+      <RefineKbarProvider>
+        <ColorModeContextProvider>
+          <CssBaseline />
+          <GlobalStyles styles={{ html: { WebkitFontSmoothing: "auto" } }} />
+          <RefineSnackbarProvider>
+            <Refine
+              dataProvider={dataProvider(`${API}/api/admin`, axiosInstance)}
+              notificationProvider={notificationProvider}
+              routerProvider={routerBindings}
+              authProvider={authProvider}
+              accessControlProvider={accessControlProvider}
+              resources={[
+                { name: "settings", list: "/settings", meta: { label: "Platform settings", icon: <SettingsIcon /> } },
+                { name: "reviews", list: "/reviews", meta: { label: "Reviews", icon: <RateReviewIcon /> } },
+                { name: "purchases", list: "/purchases", meta: { label: "Purchases", icon: <ReceiptLongIcon /> } },
+                { name: "photographers", list: "/photographers", meta: { label: "Photographers", icon: <CameraAltIcon /> } },
+                { name: "audit", list: "/audit", meta: { label: "Audit log", icon: <HistoryIcon /> } },
+              ]}
+              options={{ syncWithLocation: true, warnWhenUnsavedChanges: true }}
             >
-                <Routes>
-                    <Route
-                        element={
-                            <Authenticated
-                                fallback={<CatchAllNavigate to="/login" />}
-                            >
-                                    <Layout Header={Header}>
-                                        <Outlet />
-                                    </Layout>
-                            </Authenticated>
-                        }
-                    >
-                        <Route index element={
-                                <NavigateToResource resource="blog_posts" />
-                        } />
-                        <Route path="/blog-posts">
-                            <Route index element={<BlogPostList />} />
-                            <Route path="create" element={<BlogPostCreate />} />
-                            <Route path="edit/:id" element={<BlogPostEdit />} />
-                            <Route path="show/:id" element={<BlogPostShow />} />
-                        </Route>
-                        <Route path="/categories">
-                            <Route index element={<CategoryList />} />
-                            <Route path="create" element={<CategoryCreate />} />
-                            <Route path="edit/:id" element={<CategoryEdit />} />
-                            <Route path="show/:id" element={<CategoryShow />} />
-                        </Route>
-                    </Route>
-                    <Route
-                        element={
-                            <Authenticated fallback={<Outlet />}>
-                                <NavigateToResource />
-                            </Authenticated>
-                        }
-                    >
-                            <Route path="/login" element={<Login />}  />
-                    </Route>
-                    <Route
-                        element={
-                            <Authenticated>
-                                    <Layout Header={Header}>
-                                        <Outlet />
-                                    </Layout>
-                            </Authenticated>
-                        }
-                    >
-                        <Route path="*" element={<ErrorComponent />} />
-                    </Route>
-                </Routes>
-
-
-                <RefineKbar />
-                <UnsavedChangesNotifier />
+              <Routes>
+                <Route element={
+                  <Authenticated fallback={<CatchAllNavigate to="/login" />}>
+                    <Layout Header={Header}><Outlet /></Layout>
+                  </Authenticated>}>
+                  <Route index element={<NavigateToResource resource="settings" />} />
+                  <Route path="/settings" element={<SettingsList />} />
+                  <Route path="/reviews" element={<ReviewsList />} />
+                  <Route path="/purchases" element={<PurchasesList />} />
+                  <Route path="/photographers" element={<PhotographersList />} />
+                  <Route path="/audit" element={<AuditList />} />
+                </Route>
+                <Route element={<Authenticated fallback={<Outlet />}><NavigateToResource /></Authenticated>}>
+                  <Route path="/login" element={<Login />} />
+                </Route>
+                <Route element={<Authenticated><Layout Header={Header}><Outlet /></Layout></Authenticated>}>
+                  <Route path="*" element={<ErrorComponent />} />
+                </Route>
+              </Routes>
+              <RefineKbar />
+              <UnsavedChangesNotifier />
             </Refine>
-            </RefineSnackbarProvider>
-
-
-</ColorModeContextProvider>
-        </RefineKbarProvider>
-        </BrowserRouter>
-      );
-};
-
+          </RefineSnackbarProvider>
+        </ColorModeContextProvider>
+      </RefineKbarProvider>
+    </BrowserRouter>
+  );
+}
 export default App;
