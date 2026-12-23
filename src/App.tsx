@@ -23,6 +23,8 @@ import { PurchasesList } from "pages/purchases/list";
 import { PhotographersList } from "pages/photographers/list";
 import { AuditList } from "pages/audit/list";
 import { API } from "./config";
+import { InviteAdmin } from "pages/admins/invite";
+import { AcceptInvite } from "pages/admins/accept-invite";
 
 const axiosInstance = axios.create();
 axiosInstance.interceptors.request.use((request) => {
@@ -53,6 +55,7 @@ function App() {
                 { name: "purchases", list: "/purchases", meta: { label: "Purchases", icon: <ReceiptLongIcon /> } },
                 { name: "photographers", list: "/photographers", meta: { label: "Photographers", icon: <CameraAltIcon /> } },
                 { name: "audit", list: "/audit", meta: { label: "Audit log", icon: <HistoryIcon /> } },
+                { name: "admins", list: "/admins/invite", meta: { label: "Invite admin" } },
               ]}
               options={{ syncWithLocation: true, warnWhenUnsavedChanges: true }}
             >
@@ -72,6 +75,9 @@ function App() {
                   <Route path="/purchases" element={<PurchasesList />} />
                   <Route path="/photographers" element={<PhotographersList />} />
                   <Route path="/audit" element={<AuditList />} />
+                  <Route path="/accept-invite" element={<AcceptInvite />} />
+                  ...
+                  <Route path="/admins/invite" element={<InviteAdmin />} />
                 </Route>
                 <Route
                   element={
