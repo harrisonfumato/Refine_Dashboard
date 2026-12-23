@@ -15,20 +15,21 @@ import HistoryIcon from "@mui/icons-material/History";
 import { ColorModeContextProvider } from "./contexts/color-mode";
 import { Header } from "./components/header";
 import { Login } from "pages/login";
-import { authProvider } from "./authProvider";
-import { accessControlProvider } from "./accessControl";
+import { authProvider } from "./components/authProvider";
+import { accessControlProvider } from "./components/accessControl";
 import { SettingsList } from "pages/settings/list";
 import { ReviewsList } from "pages/reviews/list";
 import { PurchasesList } from "pages/purchases/list";
 import { PhotographersList } from "pages/photographers/list";
 import { AuditList } from "pages/audit/list";
-
-const API = import.meta.env?.VITE_API_BASE_URL ?? process.env.REACT_APP_API_URL;
+import { API } from "./config";
 
 const axiosInstance = axios.create();
 axiosInstance.interceptors.request.use((request) => {
   const token = localStorage.getItem("token");
-  if (token) request.headers.Authorization = `Bearer ${token}`;   // never send "Bearer null"
+  if (token) {
+    request.headers = { ...request.headers, Authorization: `Bearer ${token}` } as typeof request.headers;
+  } // never send "Bearer null"
   return request;
 });
 
@@ -56,10 +57,15 @@ function App() {
               options={{ syncWithLocation: true, warnWhenUnsavedChanges: true }}
             >
               <Routes>
-                <Route element={
-                  <Authenticated fallback={<CatchAllNavigate to="/login" />}>
-                    <Layout Header={Header}><Outlet /></Layout>
-                  </Authenticated>}>
+                <Route
+                  element={
+                    <Authenticated key="protected" fallback={<CatchAllNavigate to="/login" />}>
+                      <Layout Header={Header}>
+                        <Outlet />
+                      </Layout>
+                    </Authenticated>
+                  }
+                >
                   <Route index element={<NavigateToResource resource="settings" />} />
                   <Route path="/settings" element={<SettingsList />} />
                   <Route path="/reviews" element={<ReviewsList />} />
@@ -67,10 +73,24 @@ function App() {
                   <Route path="/photographers" element={<PhotographersList />} />
                   <Route path="/audit" element={<AuditList />} />
                 </Route>
-                <Route element={<Authenticated fallback={<Outlet />}><NavigateToResource /></Authenticated>}>
+                <Route
+                  element={
+                    <Authenticated key="public" fallback={<Outlet />}>
+                      <NavigateToResource />
+                    </Authenticated>
+                  }
+                >
                   <Route path="/login" element={<Login />} />
                 </Route>
-                <Route element={<Authenticated><Layout Header={Header}><Outlet /></Layout></Authenticated>}>
+                <Route
+                  element={
+                    <Authenticated key="catch-all">
+                      <Layout Header={Header}>
+                        <Outlet />
+                      </Layout>
+                    </Authenticated>
+                  }
+                >
                   <Route path="*" element={<ErrorComponent />} />
                 </Route>
               </Routes>
@@ -83,4 +103,5 @@ function App() {
     </BrowserRouter>
   );
 }
+
 export default App;

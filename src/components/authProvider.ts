@@ -1,7 +1,6 @@
 import { AuthBindings } from "@refinedev/core";
 import axios from "axios";
-
-const API = import.meta.env?.VITE_API_BASE_URL ?? process.env.REACT_APP_API_URL;
+import { API } from "../config";
 
 const roleFromToken = (token: string): string[] => {
   try {
