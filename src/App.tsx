@@ -75,18 +75,12 @@ function App() {
                   <Route path="/purchases" element={<PurchasesList />} />
                   <Route path="/photographers" element={<PhotographersList />} />
                   <Route path="/audit" element={<AuditList />} />
-                  <Route path="/accept-invite" element={<AcceptInvite />} />
-                  ...
+                  
                   <Route path="/admins/invite" element={<InviteAdmin />} />
                 </Route>
-                <Route
-                  element={
-                    <Authenticated key="public" fallback={<Outlet />}>
-                      <NavigateToResource />
-                    </Authenticated>
-                  }
-                >
+                <Route element={<Authenticated key="public" fallback={<Outlet />}><NavigateToResource /></Authenticated>}>
                   <Route path="/login" element={<Login />} />
+                  <Route path="/accept-invite" element={<AcceptInvite />} />
                 </Route>
                 <Route
                   element={

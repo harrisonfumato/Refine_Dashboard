@@ -13,15 +13,16 @@ const roleFromToken = (token: string): string[] => {
 export const authProvider: AuthBindings = {
   login: async ({ email, password }) => {
     try {
-      const { data } = await axios.post(`${API}/api/auth/login`, { email, password });
+      const { data } = await axios.post(`${API}/login`, { username: email, password });
       const roles = roleFromToken(data.token);
       if (!roles.includes("PlatformAdmin"))
         return { success: false, error: { name: "Forbidden", message: "This account is not an admin." } };
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify({ name: data.name ?? email, email, roles }));
       return { success: true, redirectTo: "/" };
-    } catch {
-      return { success: false, error: { name: "Login failed", message: "Invalid email or password." } };
+    } catch (e: any) {
+      const msg = e?.response?.data?.message ?? "Invalid email or password.";
+      return { success: false, error: { name: "Login failed", message: msg } };
     }
   },
   logout: async () => {
