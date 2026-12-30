@@ -11,7 +11,8 @@ import RateReviewIcon from "@mui/icons-material/RateReview";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import CameraAltIcon from "@mui/icons-material/CameraAlt";
 import HistoryIcon from "@mui/icons-material/History";
-
+import WebIcon from "@mui/icons-material/Web";
+import { SiteContentEdit } from "pages/site-content/edit";
 import { ColorModeContextProvider } from "./contexts/color-mode";
 import { Header } from "./components/header";
 import { Login } from "pages/login";
@@ -56,6 +57,7 @@ function App() {
                 { name: "photographers", list: "/photographers", meta: { label: "Photographers", icon: <CameraAltIcon /> } },
                 { name: "audit", list: "/audit", meta: { label: "Audit log", icon: <HistoryIcon /> } },
                 { name: "admins", list: "/admins/invite", meta: { label: "Invite admin" } },
+                { name: "site-content", list: "/site-content", meta: { label: "Home page content", icon: <WebIcon /> } },
               ]}
               options={{ syncWithLocation: true, warnWhenUnsavedChanges: true }}
             >
@@ -75,6 +77,7 @@ function App() {
                   <Route path="/purchases" element={<PurchasesList />} />
                   <Route path="/photographers" element={<PhotographersList />} />
                   <Route path="/audit" element={<AuditList />} />
+                  <Route path="/site-content" element={<SiteContentEdit />} />
                   
                   <Route path="/admins/invite" element={<InviteAdmin />} />
                 </Route>
